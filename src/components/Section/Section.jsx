@@ -19,7 +19,9 @@ const tabSx = {
 // type "album": carousel with a Show All / Collapse toggle.
 // type "song": always a carousel, no toggle, cards show Likes.
 // filters (optional): [{ key, label }] adds tabs that filter data by genre.
-function Section({ title, data = [], type = "album", filters }) {
+// onItemClick (optional): called with the clicked album/song and the list
+// currently on screen (used as the play queue for songs).
+function Section({ title, data = [], type = "album", filters, onItemClick }) {
   const isSong = type === "song";
   const [showCarousel, setShowCarousel] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -29,7 +31,13 @@ function Section({ title, data = [], type = "album", filters }) {
       ? data.filter((item) => item.genre?.key === selectedFilter)
       : data;
 
-  const renderCard = (item) => <Card data={item} type={type} />;
+  const renderCard = (item) => (
+    <Card
+      data={item}
+      type={type}
+      onClick={onItemClick ? () => onItemClick(item, visibleData) : undefined}
+    />
+  );
 
   return (
     <section className={styles.section}>

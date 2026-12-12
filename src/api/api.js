@@ -15,5 +15,7 @@ const get = async (path, fallback = []) => {
 export const fetchTopAlbums = () => get("/albums/top");
 export const fetchNewAlbums = () => get("/albums/new");
 export const fetchSongs = () => get("/songs");
-// the genres endpoint wraps its list as { data: [...] }
+export const fetchAlbum = (slug) => get(`/album/${slug}`, null);
+// these two endpoints wrap their list as { data: [...] }
 export const fetchGenres = async () => (await get("/genres", {})).data || [];
+export const fetchFaqs = async () => (await get("/faq", {})).data || [];

@@ -2,7 +2,13 @@
   width: 159px;
 }
 
+.clickable {
+  cursor: pointer;
+  outline: none;
+}
+
 .card {
+  position: relative;
   width: 159px;
   height: 205px;
   border-radius: 10px;
@@ -12,12 +18,34 @@
   flex-direction: column;
 }
 
+/* Hover border drawn inside the card, so the carousel (which hides
+   anything outside its box) can't clip its top edge. */
+.clickable .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  pointer-events: none;
+  transition: border-color 0.15s ease;
+}
+
+.clickable:hover .card::after,
+.clickable:focus-visible .card::after {
+  border-color: var(--color-primary);
+}
+
 /* image : bottom section = 170px : 35px, as in the Figma card */
 .image {
   width: 100%;
   height: 170px;
   object-fit: cover;
   display: block;
+  transition: transform 0.3s ease;
+}
+
+.clickable:hover .image {
+  transform: scale(1.05);
 }
 
 .banner {

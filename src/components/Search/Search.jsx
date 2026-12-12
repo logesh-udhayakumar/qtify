@@ -36,6 +36,7 @@ const Listbox = styled("ul")(({ theme }) => ({
 }));
 
 function Search({ searchData, placeholder }) {
+  const navigate = useNavigate();
   const {
     getRootProps,
     value,
@@ -47,13 +48,15 @@ function Search({ searchData, placeholder }) {
     id: "use-autocomplete-demo",
     options: searchData || [],
     getOptionLabel: (option) => option.title,
+    // picking an album from the dropdown opens its page straight away
+    onChange: (e, option) => {
+      if (option) navigate(`/album/${option.slug}`);
+    },
   });
 
-  const navigate = useNavigate();
   const onSubmit = (e, value) => {
     e.preventDefault();
-    console.log(value);
-    navigate(`/album/${value.slug}`);
+    if (value) navigate(`/album/${value.slug}`);
     //Process form data, call API, set state etc.
   };
 
@@ -84,16 +87,14 @@ function Search({ searchData, placeholder }) {
         <Listbox {...getListboxProps()}>
           {groupedOptions.map((option, index) => {
             // console.log(option);
-            const artists = option.songs.reduce((accumulator, currentValue) => {
+            const artists = (option.songs || []).reduce((accumulator, currentValue) => {
               accumulator.push(...currentValue.artists);
               return accumulator;
             }, []);
+            const { key, ...optionProps } = getOptionProps({ option, index });
 
             return (
-              <li
-                className={styles.listElement}
-                {...getOptionProps({ option, index })}
-              >
+              <li key={key} className={styles.listElement} {...optionProps}>
                 <div>
                   <p className={styles.albumTitle}>{option.title}</p>
 

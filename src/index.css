@@ -15,4 +15,5 @@ body {
   font-family: "Poppins", sans-serif;
   color: var(--color-white);
   background-color: var(--color-black);
+  padding-bottom: 88px; /* room for the fixed song player */
 }
