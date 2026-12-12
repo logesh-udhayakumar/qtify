@@ -2,15 +2,18 @@ import axios from "axios";
 
 export const BACKEND_ENDPOINT = "https://qtify-backend.labs.crio.do";
 
-const fetchAlbums = async (type) => {
+const get = async (path, fallback = []) => {
   try {
-    const res = await axios.get(`${BACKEND_ENDPOINT}/albums/${type}`);
+    const res = await axios.get(`${BACKEND_ENDPOINT}${path}`);
     return res.data;
   } catch (error) {
-    console.error(`Failed to fetch ${type} albums`, error);
-    return [];
+    console.error(`Failed to fetch ${path}`, error);
+    return fallback;
   }
 };
 
-export const fetchTopAlbums = () => fetchAlbums("top");
-export const fetchNewAlbums = () => fetchAlbums("new");
+export const fetchTopAlbums = () => get("/albums/top");
+export const fetchNewAlbums = () => get("/albums/new");
+export const fetchSongs = () => get("/songs");
+// the genres endpoint wraps its list as { data: [...] }
+export const fetchGenres = async () => (await get("/genres", {})).data || [];

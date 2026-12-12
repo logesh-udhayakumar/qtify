@@ -1,34 +1,82 @@
 import React, { useState } from "react";
+import { Tab, Tabs } from "@mui/material";
 import Card from "../Card/Card";
 import Carousel from "../Carousel/Carousel";
 import styles from "./Section.module.css";
 
-function Section({ title, data = [] }) {
-  // Starts as a carousel with "Show All"; clicking it opens the full grid.
-  const [showCarousel, setShowCarousel] = useState(true);
+const tabSx = {
+  color: "var(--color-white)",
+  fontFamily: "Poppins, sans-serif",
+  fontWeight: 600,
+  fontSize: "16px",
+  textTransform: "none",
+  minWidth: 0,
+  minHeight: 0,
+  padding: "8px 20px",
+  "&.Mui-selected": { color: "var(--color-white)" },
+};
 
-  const renderCard = (album) => (
-    <Card image={album.image} follows={album.follows} title={album.title} />
-  );
+// type "album": carousel with a Show All / Collapse toggle.
+// type "song": always a carousel, no toggle, cards show Likes.
+// filters (optional): [{ key, label }] adds tabs that filter data by genre.
+function Section({ title, data = [], type = "album", filters }) {
+  const isSong = type === "song";
+  const [showCarousel, setShowCarousel] = useState(true);
+  const [selectedFilter, setSelectedFilter] = useState("all");
+
+  const visibleData =
+    filters && selectedFilter !== "all"
+      ? data.filter((item) => item.genre?.key === selectedFilter)
+      : data;
+
+  const renderCard = (item) => <Card data={item} type={type} />;
 
   return (
     <section className={styles.section}>
       <div className={styles.header}>
         <h3 className={styles.title}>{title}</h3>
-        <button
-          type="button"
-          className={styles.toggle}
-          onClick={() => setShowCarousel((prev) => !prev)}
-        >
-          {showCarousel ? "Show All" : "Collapse"}
-        </button>
+        {!isSong && (
+          <button
+            type="button"
+            className={styles.toggle}
+            onClick={() => setShowCarousel((prev) => !prev)}
+          >
+            {showCarousel ? "Show All" : "Collapse"}
+          </button>
+        )}
       </div>
-      {showCarousel ? (
-        <Carousel data={data} renderComponent={renderCard} />
+
+      {filters && (
+        <Tabs
+          value={selectedFilter}
+          onChange={(e, value) => setSelectedFilter(value)}
+          sx={{
+            minHeight: 0,
+            marginBottom: "24px",
+            "& .MuiTabs-indicator": {
+              backgroundColor: "var(--color-primary)",
+              height: "4px",
+              borderRadius: "4px",
+            },
+          }}
+        >
+          <Tab value="all" label="All" sx={tabSx} />
+          {filters.map((genre) => (
+            <Tab key={genre.key} value={genre.key} label={genre.label} sx={tabSx} />
+          ))}
+        </Tabs>
+      )}
+
+      {isSong || showCarousel ? (
+        <Carousel
+          key={selectedFilter}
+          data={visibleData}
+          renderComponent={renderCard}
+        />
       ) : (
         <div className={styles.grid}>
-          {data.map((album) => (
-            <div key={album.id}>{renderCard(album)}</div>
+          {visibleData.map((item) => (
+            <div key={item.id}>{renderCard(item)}</div>
           ))}
         </div>
       )}
