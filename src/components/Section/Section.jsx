@@ -1,9 +1,15 @@
 import React, { useState } from "react";
 import Card from "../Card/Card";
+import Carousel from "../Carousel/Carousel";
 import styles from "./Section.module.css";
 
 function Section({ title, data = [] }) {
-  const [collapsed, setCollapsed] = useState(false);
+  // Starts as a carousel with "Show All"; clicking it opens the full grid.
+  const [showCarousel, setShowCarousel] = useState(true);
+
+  const renderCard = (album) => (
+    <Card image={album.image} follows={album.follows} title={album.title} />
+  );
 
   return (
     <section className={styles.section}>
@@ -12,21 +18,20 @@ function Section({ title, data = [] }) {
         <button
           type="button"
           className={styles.toggle}
-          onClick={() => setCollapsed((prev) => !prev)}
+          onClick={() => setShowCarousel((prev) => !prev)}
         >
-          {collapsed ? "Show all" : "Collapse"}
+          {showCarousel ? "Show All" : "Collapse"}
         </button>
       </div>
-      <div className={collapsed ? styles.row : styles.grid}>
-        {data.map((album) => (
-          <Card
-            key={album.id}
-            image={album.image}
-            follows={album.follows}
-            title={album.title}
-          />
-        ))}
-      </div>
+      {showCarousel ? (
+        <Carousel data={data} renderComponent={renderCard} />
+      ) : (
+        <div className={styles.grid}>
+          {data.map((album) => (
+            <div key={album.id}>{renderCard(album)}</div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

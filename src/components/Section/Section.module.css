@@ -32,10 +32,3 @@
   flex-wrap: wrap;
   gap: 24px 40px;
 }
-
-/* collapsed: one row that scrolls sideways */
-.row {
-  display: flex;
-  gap: 40px;
-  overflow-x: auto;
-}

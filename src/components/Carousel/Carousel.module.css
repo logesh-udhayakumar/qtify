@@ -1,0 +1,9 @@
+.wrapper {
+  position: relative;
+}
+
+/* each slide takes the width of what it holds, so the number of
+   visible items grows and shrinks with the screen width */
+.slide {
+  width: auto !important;
+}
